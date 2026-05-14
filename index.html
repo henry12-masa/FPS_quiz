@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>eスポーツクイズ</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  font-family:sans-serif;
+  background:linear-gradient(135deg,#111827,#1e3a8a);
+  color:#fff;
+  min-height:100vh;
+}
+
+header{text-align:center;padding:30px 15px}
+header h1{font-size:42px;color:#38bdf8;margin-bottom:10px}
+header p{font-weight:bold;color:#e5e7eb}
+
+.container{max-width:900px;margin:auto;padding:15px}
+
+.ad-area{
+  background:#fff;
+  padding:15px;
+  border-radius:18px;
+  margin-bottom:20px;
+}
+
+.quiz-box{
+  background:#0f172a;
+  border-radius:24px;
+  padding:25px;
+  box-shadow:0 10px 25px rgba(0,0,0,.35);
+}
+
+.top{
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:20px;
+}
+
+.badge,.score{
+  padding:10px 18px;
+  border-radius:999px;
+  font-weight:bold;
+}
+
+.badge{background:#38bdf8;color:#082f49}
+.score{background:#22c55e;color:#052e16}
+
+.progress{
+  width:100%;
+  height:12px;
+  background:#334155;
+  border-radius:999px;
+  overflow:hidden;
+  margin-bottom:25px;
+}
+
+.progress-bar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#38bdf8,#a855f7);
+  transition:.3s;
+}
+
+#question{
+  font-size:28px;
+  font-weight:bold;
+  line-height:1.6;
+  margin-bottom:25px;
+}
+
+.choices{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
+.choice-btn{
+  border:none;
+  background:#1e293b;
+  color:#fff;
+  border:2px solid #38bdf8;
+  padding:18px;
+  border-radius:18px;
+  cursor:pointer;
+  font-size:17px;
+  font-weight:bold;
+  transition:.2s;
+}
+
+.choice-btn:hover{
+  background:#334155;
+  transform:translateY(-2px);
+}
+
+.correct{
+  background:#22c55e!important;
+  border-color:#22c55e!important;
+  color:#052e16!important;
+}
+
+.wrong{
+  background:#ef4444!important;
+  border-color:#ef4444!important;
+}
+
+#result{
+  margin-top:22px;
+  font-size:22px;
+  font-weight:bold;
+  min-height:40px;
+}
+
+.final{
+  text-align:center;
+  padding:40px 10px;
+}
+
+.final h2{
+  font-size:40px;
+  margin-bottom:20px;
+  color:#38bdf8;
+}
+
+.final p{
+  font-size:24px;
+  margin-bottom:20px;
+}
+
+.restart-btn{
+  border:none;
+  background:#38bdf8;
+  color:#082f49;
+  padding:15px 30px;
+  border-radius:999px;
+  font-size:18px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+@media(max-width:700px){
+  .choices{grid-template-columns:1fr}
+  #question{font-size:22px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🏆 eスポーツクイズ 🏆</h1>
+  <p>150問の中からランダム50問出題！回答後は自動で次へ進みます</p>
+</header>
+
+<div class="container">
+
+<div class="ad-area">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8398161859137802"
+     crossorigin="anonymous"></script>
+<!-- チェス -->
+<ins class="adsbygoogle"
+     style="display:block"
+     data-ad-client="ca-pub-8398161859137802"
+     data-ad-slot="5599163841"
+     data-ad-format="auto"
+     data-full-width-responsive="true"></ins>
+<script>
+     (adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+</div>
+
+<div class="quiz-box" id="quizBox">
+  <div class="top">
+    <div class="badge" id="count">1 / 50</div>
+    <div class="score" id="score">正解数 0</div>
+  </div>
+
+  <div class="progress">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div id="question"></div>
+  <div class="choices" id="choices"></div>
+  <div id="result"></div>
+</div>
+
+</div>
+
+<script>
+const quizData = [
+{q:"eスポーツとは主に何を競技として行うもの？",choices:["ビデオゲーム","将棋だけ","野球だけ","読書"],a:"ビデオゲーム"},
+{q:"eスポーツの大会でよく使われる言葉『GG』の意味は？",choices:["Good Game","Great Goal","Game Gear","Good Gold"],a:"Good Game"},
+{q:"試合開始前に使われる『GLHF』の意味は？",choices:["Good Luck Have Fun","Great Level High Fight","Game Lose High Fast","Good Line Hero Fight"],a:"Good Luck Have Fun"},
+{q:"eスポーツで選手同士が対戦する形式を何という？",choices:["マッチ","ページ","ログ","セーブ"],a:"マッチ"},
+{q:"eスポーツの実況者を一般に何と呼ぶ？",choices:["キャスター","ピッチャー","ドライバー","クラフター"],a:"キャスター"},
+{q:"試合を解説する人を何という？",choices:["解説者","鍛冶屋","審判長だけ","配達員"],a:"解説者"},
+{q:"大会で優勝者を決める最後の試合は？",choices:["決勝","練習","予習","休憩"],a:"決勝"},
+{q:"複数のチームが総当たりなどで戦う段階は？",choices:["リーグ戦","チュートリアル","ショップ","ログイン"],a:"リーグ戦"},
+{q:"負けたら終了になりやすい大会方式は？",choices:["トーナメント","散歩","探索","育成"],a:"トーナメント"},
+{q:"オンラインで離れた場所から対戦する形式は？",choices:["オンライン対戦","紙面対戦","郵送対戦","口頭対戦"],a:"オンライン対戦"},
+
+{q:"FPSとは何の略？",choices:["First Person Shooter","Fast Play Sports","Final Point Score","Fighting Power System"],a:"First Person Shooter"},
+{q:"FPSで主に使う視点は？",choices:["一人称視点","上空視点","横スクロール","斜め固定視点"],a:"一人称視点"},
+{q:"TPSとはどんな視点のシューティング？",choices:["三人称視点","一人称視点","文字だけ","音だけ"],a:"三人称視点"},
+{q:"MOBAでよく行う目的は？",choices:["敵拠点の破壊","料理作り","畑作業","釣り"],a:"敵拠点の破壊"},
+{q:"格闘ゲームで1対1の対戦を行うジャンルは？",choices:["格闘ゲーム","音楽ゲーム","農業ゲーム","読書ゲーム"],a:"格闘ゲーム"},
+{q:"バトルロイヤルゲームの基本目的は？",choices:["最後まで生き残る","最初に寝る","絵を描く","店を作る"],a:"最後まで生き残る"},
+{q:"RTSとは何の略？",choices:["Real Time Strategy","Retro Time Sports","Round Team Score","Real Tennis System"],a:"Real Time Strategy"},
+{q:"カードゲーム系eスポーツで重要なのは？",choices:["デッキ構築","走力","ジャンプ力","画力"],a:"デッキ構築"},
+{q:"スポーツゲームのeスポーツで多い競技は？",choices:["サッカーやバスケ","料理","登山","裁縫"],a:"サッカーやバスケ"},
+{q:"レースゲームのeスポーツで重要なのは？",choices:["コース取り","漢字力","歌唱力","暗記だけ"],a:"コース取り"},
+
+{q:"『League of Legends』の略称は？",choices:["LoL","FF","DQ","KOF"],a:"LoL"},
+{q:"『League of Legends』のジャンルは？",choices:["MOBA","FPS","レース","音楽"],a:"MOBA"},
+{q:"LoLで操作するキャラクターは一般に何と呼ばれる？",choices:["チャンピオン","ポケモン","勇者","カード"],a:"チャンピオン"},
+{q:"LoLで中央の道は何と呼ばれる？",choices:["ミッド","トップ","ボット","ジャングル"],a:"ミッド"},
+{q:"LoLで森の中を回る役割は？",choices:["ジャングラー","ゴールキーパー","ピッチャー","ドライバー"],a:"ジャングラー"},
+{q:"LoLで下側のレーンは？",choices:["ボット","ミッド","トップ","ベース"],a:"ボット"},
+{q:"LoLで試合開始直後の段階は？",choices:["序盤","エンディング","表彰式","録画"],a:"序盤"},
+{q:"LoLで相手を倒すことは？",choices:["キル","セーブ","ロード","クラフト"],a:"キル"},
+{q:"LoLで味方を助ける役割に近いのは？",choices:["サポート","ベンチ","審判","観客"],a:"サポート"},
+{q:"LoLで拠点破壊に関係する重要な建物は？",choices:["ネクサス","ポケセン","城下町","ショップ"],a:"ネクサス"},
+
+{q:"『VALORANT』のジャンルは？",choices:["タクティカルFPS","レース","音楽","パズル"],a:"タクティカルFPS"},
+{q:"VALORANTでプレイヤーが選ぶキャラクターは？",choices:["エージェント","チャンピオン","カード","車"],a:"エージェント"},
+{q:"VALORANTで攻撃側が設置するものは？",choices:["スパイク","ボム兵","旗","宝箱"],a:"スパイク"},
+{q:"VALORANTでスパイクを解除する行動は？",choices:["解除","進化","合成","回復"],a:"解除"},
+{q:"VALORANTで煙幕を出す役割に近いのは？",choices:["コントローラー","ゴールキーパー","ピッチャー","販売員"],a:"コントローラー"},
+{q:"VALORANTで索敵を得意とする役割は？",choices:["イニシエーター","レーサー","農家","司会者"],a:"イニシエーター"},
+{q:"VALORANTで前線突破を担いやすい役割は？",choices:["デュエリスト","ヒーラーだけ","観客","監督だけ"],a:"デュエリスト"},
+{q:"VALORANTで防衛設備を置く役割に近いのは？",choices:["センチネル","配達員","鍛冶屋","投手"],a:"センチネル"},
+{q:"VALORANTで銃を買う時間は？",choices:["購入フェーズ","睡眠時間","採掘時間","釣り時間"],a:"購入フェーズ"},
+{q:"VALORANTで照準を合わせる力は？",choices:["エイム","セーブ","ロード","クラフト"],a:"エイム"},
+
+{q:"『Counter-Strike』シリーズの略称は？",choices:["CS","DQ","FE","GT"],a:"CS"},
+{q:"CSでよくある攻撃側の目的は？",choices:["爆弾設置","料理","ゴールを守る","釣り"],a:"爆弾設置"},
+{q:"CSで防衛側が行う重要行動は？",choices:["爆弾解除","カード合成","レベル上げ","農作業"],a:"爆弾解除"},
+{q:"CSで武器を買う仕組みを何という？",choices:["購入システム","ガチャだけ","釣りシステム","睡眠システム"],a:"購入システム"},
+{q:"CSで一撃で頭を撃つことは？",choices:["ヘッドショット","ホームラン","チェックメイト","ドリフト"],a:"ヘッドショット"},
+{q:"FPSで弾の反動を制御することは？",choices:["リコイル制御","水やり","歌唱","読書"],a:"リコイル制御"},
+{q:"FPSで敵の位置を伝えることは？",choices:["コール","セーブ","ロード","クラフト"],a:"コール"},
+{q:"FPSで照準の中心を何という？",choices:["クロスヘア","HPバー","マップ名","スコア表"],a:"クロスヘア"},
+{q:"FPSで視界を遮る投げ物は？",choices:["スモーク","ポーション","バナナ","コイン"],a:"スモーク"},
+{q:"FPSで一瞬だけ角から覗く動きは？",choices:["ピーク","ジャンプセーブ","クラフト","釣り"],a:"ピーク"},
+
+{q:"『Apex Legends』のジャンルは？",choices:["バトルロイヤルFPS","将棋","音楽","ボードゲーム"],a:"バトルロイヤルFPS"},
+{q:"Apexで操作するキャラクターは？",choices:["レジェンド","チャンピオン","エージェント","監督"],a:"レジェンド"},
+{q:"Apexで3人組の部隊は？",choices:["スクワッド","ギルド","学級","旅団だけ"],a:"スクワッド"},
+{q:"Apexで味方を復活させる要素は？",choices:["リスポーン","セーブデータ","畑","カード合成"],a:"リスポーン"},
+{q:"Apexで安全地帯が狭くなる仕組みは？",choices:["リング","ショップ","駅","城"],a:"リング"},
+{q:"Apexで素早く移動する技術に近いのは？",choices:["スライディング","読書","料理","釣り"],a:"スライディング"},
+{q:"Apexで物資を集めることは？",choices:["ルート","ロード","セーブ","ログアウト"],a:"ルート"},
+{q:"Apexで相手の防具を削ることは？",choices:["アーマーを割る","本を読む","家を建てる","カードを引く"],a:"アーマーを割る"},
+{q:"Apexでダウンした味方を起こすことは？",choices:["蘇生","進化","変身","売却"],a:"蘇生"},
+{q:"Apexで最後の部隊になることは？",choices:["チャンピオン","ログイン","セーブ","敗退"],a:"チャンピオン"},
+
+{q:"『Fortnite』の大きな特徴は？",choices:["建築要素","将棋盤","歌だけ","読書"],a:"建築要素"},
+{q:"Fortniteのジャンルは？",choices:["バトルロイヤル","RPGだけ","格闘だけ","クイズだけ"],a:"バトルロイヤル"},
+{q:"Fortniteで資材を集める方法は？",choices:["壊して採取","料理する","本を読む","歌う"],a:"壊して採取"},
+{q:"Fortniteで安全地帯の外にあるダメージゾーンは？",choices:["ストーム","砂場","湖","図書館"],a:"ストーム"},
+{q:"Fortniteで見た目変更用の衣装は？",choices:["スキン","ルピー","バッジ","セーブ"],a:"スキン"},
+{q:"Fortniteで高所を取る利点は？",choices:["有利に撃てる","ゲームが終わる","回線が速くなる","経験値が消える"],a:"有利に撃てる"},
+{q:"Fortniteで敵から身を守る建築は？",choices:["壁","船","駅","倉庫"],a:"壁"},
+{q:"Fortniteで大会配信によくある視点は？",choices:["観戦視点","料理視点","読書視点","天気予報"],a:"観戦視点"},
+{q:"Fortniteで勝利を表す言葉は？",choices:["ビクロイ","ホームラン","チェックメイト","満塁"],a:"ビクロイ"},
+{q:"Fortniteで短時間で建築する力は？",choices:["建築スピード","暗記力","歌唱力","釣り力"],a:"建築スピード"},
+
+{q:"格闘ゲームで体力ゲージを0にすることは？",choices:["KO","GG","MP","HP回復"],a:"KO"},
+{q:"格闘ゲームで連続攻撃を何という？",choices:["コンボ","セーブ","ロード","クラフト"],a:"コンボ"},
+{q:"格闘ゲームで相手の攻撃を防ぐことは？",choices:["ガード","ドリフト","リスポーン","ルート"],a:"ガード"},
+{q:"格闘ゲームで投げ技を避ける行動は？",choices:["投げ抜け","買い物","採取","セーブ"],a:"投げ抜け"},
+{q:"格闘ゲームで相手との距離管理は？",choices:["間合い管理","資材集め","マップ作成","料理"],a:"間合い管理"},
+{q:"格闘ゲームで画面端に追い詰めることは？",choices:["端攻め","中央回復","ログイン","退出"],a:"端攻め"},
+{q:"格闘ゲームで読み合いに近いものは？",choices:["相手の行動を予測する","通信速度を測る","本を読む","音量を下げる"],a:"相手の行動を予測する"},
+{q:"『ストリートファイター』シリーズの会社は？",choices:["カプコン","任天堂","セガ","Riot Games"],a:"カプコン"},
+{q:"『鉄拳』シリーズで有名な会社は？",choices:["バンダイナムコ","任天堂","Valve","Epic Games"],a:"バンダイナムコ"},
+{q:"『大乱闘スマッシュブラザーズ』の略称は？",choices:["スマブラ","ストファイ","ヴァロ","エペ"],a:"スマブラ"},
+
+{q:"スマブラで相手を画面外へ飛ばすことは？",choices:["撃墜","設置","解除","蘇生"],a:"撃墜"},
+{q:"スマブラでダメージが増えるとどうなる？",choices:["吹っ飛びやすくなる","回復する","小さくなる","操作不能になるだけ"],a:"吹っ飛びやすくなる"},
+{q:"スマブラで復帰とは何？",choices:["ステージに戻ること","最初からやり直すこと","課金すること","観戦すること"],a:"ステージに戻ること"},
+{q:"スマブラでよく使われる防御行動は？",choices:["シールド","スパイク設置","リロード","クラフト"],a:"シールド"},
+{q:"スマブラで空中攻撃を出す場面は？",choices:["ジャンプ中","セーブ中","ログイン中","購入中"],a:"ジャンプ中"},
+{q:"スマブラの大会で使われる対戦形式は？",choices:["1対1","100対100","料理対決","読書対決"],a:"1対1"},
+{q:"スマブラでアイテムを使わない競技設定は？",choices:["アイテムなし","アイテム無限","料理あり","観客参加"],a:"アイテムなし"},
+{q:"スマブラで相手の動きを読むことは？",choices:["読み合い","採掘","回復","配達"],a:"読み合い"},
+{q:"スマブラで場外に落ちることは？",choices:["落下","購入","ログイン","解除"],a:"落下"},
+{q:"スマブラで最後のストックを失うと？",choices:["敗北","回復","レベルアップ","アイテム獲得"],a:"敗北"},
+
+{q:"eスポーツチームで選手を指導する人は？",choices:["コーチ","店長","配達員","司書"],a:"コーチ"},
+{q:"試合の作戦を決める役割に近い人は？",choices:["コーチやIGL","観客だけ","広告担当だけ","受付"],a:"コーチやIGL"},
+{q:"IGLとは主に何をする人？",choices:["ゲーム内で指示を出す","歌を歌う","会場を掃除する","賞金を配る"],a:"ゲーム内で指示を出す"},
+{q:"チーム内で仲間と情報共有することは？",choices:["コミュニケーション","ソロプレイ固定","無言","ログアウト"],a:"コミュニケーション"},
+{q:"eスポーツで練習試合を何と呼ぶことが多い？",choices:["スクリム","セーブ","ロード","クラフト"],a:"スクリム"},
+{q:"試合映像を見返して改善することは？",choices:["レビュー","ガチャ","リスポーン","採掘"],a:"レビュー"},
+{q:"選手の反応速度に関係する能力は？",choices:["反射神経","睡眠時間だけ","身長","料理"],a:"反射神経"},
+{q:"長時間の大会で重要な管理は？",choices:["集中力と体調","服の色だけ","背景画像","部屋の広さだけ"],a:"集中力と体調"},
+{q:"eスポーツで不正ツール使用は？",choices:["禁止行為","推奨行為","練習方法","観戦方法"],a:"禁止行為"},
+{q:"チート行為が見つかった場合に起きる可能性は？",choices:["失格","優勝確定","賞金増加","無条件復活"],a:"失格"},
+
+{q:"大会で賞金を得る主な条件は？",choices:["上位入賞","ログインだけ","観戦だけ","名前登録だけ"],a:"上位入賞"},
+{q:"eスポーツ選手が所属する組織は？",choices:["プロチーム","学校の図書室","旅館","銀行"],a:"プロチーム"},
+{q:"スポンサーがチームを支援する理由に近いのは？",choices:["宣伝効果","選手を減らすため","ゲーム禁止のため","無関係"],a:"宣伝効果"},
+{q:"大会配信で視聴者が見る場所は？",choices:["配信プラットフォーム","冷蔵庫","改札","役所"],a:"配信プラットフォーム"},
+{q:"ゲーム実況配信でよく使われるサービスは？",choices:["Twitch","Excel","電卓","地図帳"],a:"Twitch"},
+{q:"動画配信でよく使われるサービスは？",choices:["YouTube","炊飯器","ノート","電話帳"],a:"YouTube"},
+{q:"配信中の視聴者コメント欄は？",choices:["チャット","冷蔵庫","駅","倉庫"],a:"チャット"},
+{q:"大会で試合を公平に進める人は？",choices:["審判・運営","観客","広告だけ","選手の家族だけ"],a:"審判・運営"},
+{q:"大会ルールで禁止事項を破ることは？",choices:["ルール違反","レベルアップ","勝利条件","練習"],a:"ルール違反"},
+{q:"eスポーツで回線の遅延を表す言葉は？",choices:["ラグ","バフ","ナーフ","キル"],a:"ラグ"},
+
+{q:"ゲームバランス調整で強化されることは？",choices:["バフ","ナーフ","ラグ","リスポーン"],a:"バフ"},
+{q:"ゲームバランス調整で弱体化されることは？",choices:["ナーフ","バフ","GG","KO"],a:"ナーフ"},
+{q:"よく選ばれる強い戦術やキャラの傾向は？",choices:["メタ","ログ","セーブ","倉庫"],a:"メタ"},
+{q:"アップデートでゲーム内容が変わることは？",choices:["パッチ","ノート提出","料理","移動"],a:"パッチ"},
+{q:"競技シーンで使われる最新版の環境は？",choices:["現環境","古地図","紙面","録音"],a:"現環境"},
+{q:"選手が使う入力機器の一つは？",choices:["キーボード","炊飯器","掃除機","電卓だけ"],a:"キーボード"},
+{q:"PCゲームで照準操作によく使う機器は？",choices:["マウス","リモコン","鉛筆","定規"],a:"マウス"},
+{q:"家庭用ゲーム機でよく使う操作機器は？",choices:["コントローラー","黒板","ペン","マイクだけ"],a:"コントローラー"},
+{q:"モニターの表示回数を表す単位は？",choices:["Hz","kg","cm","円"],a:"Hz"},
+{q:"反応を速くするため重視される表示性能は？",choices:["高リフレッシュレート","高音質だけ","大容量冷蔵庫","紙の厚さ"],a:"高リフレッシュレート"},
+
+{q:"eスポーツで勝つために重要な練習は？",choices:["反復練習","寝るだけ","買い物だけ","名前変更"],a:"反復練習"},
+{q:"チーム戦で味方の位置を確認するものは？",choices:["ミニマップ","家計簿","料理本","時計だけ"],a:"ミニマップ"},
+{q:"敵の位置情報を共有することは？",choices:["報告","保存","購入","削除"],a:"報告"},
+{q:"eスポーツで精神面の安定は？",choices:["メンタル管理","画面サイズだけ","靴の色","机の重さ"],a:"メンタル管理"},
+{q:"強い相手と練習する目的は？",choices:["実力向上","ゲーム削除","画質低下","音量固定"],a:"実力向上"},
+{q:"大会前に作戦を準備することは？",choices:["戦略準備","昼寝","買い物","掃除"],a:"戦略準備"},
+{q:"負けた原因を分析することは？",choices:["反省・分析","課金","ログイン","観戦だけ"],a:"反省・分析"},
+{q:"チーム内で役割を分ける理由は？",choices:["連携しやすくするため","全員同じ動きにするため","会話禁止のため","試合を減らすため"],a:"連携しやすくするため"},
+{q:"eスポーツの観戦で盛り上がる場面は？",choices:["逆転勝利","設定画面だけ","ログイン画面","待機画面だけ"],a:"逆転勝利"},
+{q:"eスポーツでプロを目指す上で大切なのは？",choices:["実力と継続","運だけ","名前だけ","部屋の広さだけ"],a:"実力と継続"}
+];
+
+const TOTAL = 50;
+
+let selectedQuestions = [];
+let current = 0;
+let score = 0;
+
+const questionEl = document.getElementById("question");
+const choicesEl = document.getElementById("choices");
+const resultEl = document.getElementById("result");
+const countEl = document.getElementById("count");
+const scoreEl = document.getElementById("score");
+const progressBar = document.getElementById("progressBar");
+const quizBox = document.getElementById("quizBox");
+
+function shuffle(array){
+  const arr = [...array];
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function generateQuestions(){
+  selectedQuestions = shuffle(quizData).slice(0,TOTAL);
+}
+
+function showQuestion(){
+  const q = selectedQuestions[current];
+
+  resultEl.innerHTML = "";
+  questionEl.innerHTML = q.q;
+  countEl.innerHTML = (current+1) + " / " + TOTAL;
+  scoreEl.innerHTML = "正解数 " + score;
+  progressBar.style.width = ((current)/TOTAL)*100 + "%";
+
+  choicesEl.innerHTML = "";
+
+  shuffle(q.choices).forEach(choice=>{
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.innerHTML = choice;
+    btn.onclick = () => checkAnswer(btn,choice,q.a);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function checkAnswer(btn,selected,correct){
+  const buttons = document.querySelectorAll(".choice-btn");
+
+  buttons.forEach(b=>{
+    b.disabled = true;
+    if(b.innerHTML === correct){
+      b.classList.add("correct");
+    }
+  });
+
+  if(selected === correct){
+    score++;
+    btn.classList.add("correct");
+    resultEl.innerHTML = "✅ 正解！";
+    resultEl.style.color = "#22c55e";
+  }else{
+    btn.classList.add("wrong");
+    resultEl.innerHTML = "❌ 不正解！ 正解は「" + correct + "」";
+    resultEl.style.color = "#ef4444";
+  }
+
+  scoreEl.innerHTML = "正解数 " + score;
+  progressBar.style.width = ((current+1)/TOTAL)*100 + "%";
+
+  setTimeout(()=>{
+    current++;
+    if(current >= TOTAL){
+      showFinal();
+    }else{
+      showQuestion();
+    }
+  },900);
+}
+
+function showFinal(){
+  const percent = Math.round((score/TOTAL)*100);
+
+  quizBox.innerHTML = `
+    <div class="final">
+      <h2>🎉 クイズ終了！</h2>
+      <p>${score} / ${TOTAL} 問正解！</p>
+      <p>正答率 ${percent}%</p>
+      <button class="restart-btn" onclick="location.reload()">もう一度遊ぶ</button>
+    </div>
+  `;
+}
+
+generateQuestions();
+showQuestion();
+</script>
+
+</body>
+</html>
